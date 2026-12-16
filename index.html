@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendar</title>
+<style>
+:root{--bg:#f8fafd;--sf:#fff;--tx:#1f1f1f;--mu:#5f6368;--bd:#e0e3e7;--ac:#0b57d0;--ac2:#d3e3fd;--hv:#e9eef6;--dn:#d50000;--nt:#f2b705;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161a22;--sf:#1f232d;--tx:#e8eaed;--mu:#9aa0a6;--bd:#363b47;--ac:#8ab4f8;--ac2:#2b3d63;--hv:#2a2f3b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161a22;--sf:#1f232d;--tx:#e8eaed;--mu:#9aa0a6;--bd:#363b47;--ac:#8ab4f8;--ac2:#2b3d63;--hv:#2a2f3b;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Google Sans",Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+.top{height:64px;display:flex;align-items:center;gap:10px;padding:0 14px;flex:none}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:none;cursor:pointer;font-size:18px;position:relative}.ib:hover{background:var(--hv)}
+.logo{width:36px;height:36px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px}
+.top .ttl{font-size:22px;margin-right:14px}
+.pill{border:1px solid var(--bd);background:var(--sf);border-radius:20px;padding:9px 22px;cursor:pointer}.pill:hover{background:var(--hv)}
+#mt{font-size:22px;margin:0 0 0 8px;font-weight:400;white-space:nowrap}.sp{flex:1}
+.bd{display:flex;flex:1;min-height:0}
+aside{width:256px;flex:none;padding:6px 12px 12px 16px;overflow:auto}.closed aside{display:none}
+#cr{position:relative}
+.create{display:flex;align-items:center;gap:12px;background:var(--sf);border:0;border-radius:16px;padding:15px 22px;font-size:15px;cursor:pointer;box-shadow:0 1px 3px #0003,0 2px 8px #0002}
+.create:hover{box-shadow:0 2px 6px #0004,0 4px 12px #0002}
+.menu{position:absolute;top:56px;left:0;background:var(--sf);border-radius:8px;box-shadow:0 4px 16px #0004;z-index:30;min-width:170px;padding:6px 0}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 16px;cursor:pointer}.menu button:hover{background:var(--hv)}
+.mh{display:flex;align-items:center;justify-content:space-between;margin:20px 0 6px;font-weight:500}
+.mc{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px}
+.mc span{height:30px;line-height:30px;cursor:pointer;border-radius:50%;width:30px;margin:auto}.mc span:hover{background:var(--hv)}
+.mc .o{color:var(--mu)}.mc .h{color:var(--mu);cursor:default}.mc .h:hover{background:none}
+.mc .sl{background:var(--ac2)}.mc .td{background:var(--ac);color:#fff}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px;font-weight:500;font-size:15px}
+.search{width:100%;border:0;background:var(--hv);border-radius:8px;padding:11px 12px;margin-top:10px}
+.pr{display:flex;align-items:center;gap:10px;padding:5px 6px;border-radius:8px;cursor:pointer}.pr:hover{background:var(--hv)}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
+.cb{display:flex;align-items:center;gap:10px;padding:5px 6px;cursor:pointer}.cb input{accent-color:var(--ac);width:16px;height:16px}
+#cnt:empty{display:none}.item p b,.item summary b{display:inline}.cb{font-size:14px;color:var(--tx)}
+.sw{width:28px;height:28px;border-radius:50%;border:0;color:#fff;cursor:pointer;font-size:14px}
+main{flex:1;min-width:0;background:var(--sf);border-radius:16px 0 0 0;margin:0 0 0 0;display:flex;flex-direction:column;overflow:hidden}
+.pg{flex:1;min-height:0;display:flex;flex-direction:column}.pg.pad{padding:20px 24px;overflow:auto}.hide{display:none!important}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;letter-spacing:.5px;color:var(--mu);padding:10px 0 4px;text-transform:uppercase;flex:none}
+#mg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.day{border-top:1px solid var(--bd);border-left:1px solid var(--bd);padding:4px 3px;cursor:pointer;overflow:hidden;min-width:0}
+.day:nth-child(7n+1){border-left:0}.day.sel{background:var(--hv)}.day.out .dn{opacity:.55}
+.dn{text-align:center;font-size:12px;font-weight:500;margin-bottom:2px}
+.dn span{display:inline-block;min-width:26px;height:26px;line-height:26px;border-radius:13px;padding:0 4px}
+.day.today .dn span{background:var(--ac);color:#fff}
+.ev{display:flex;align-items:center;gap:6px;height:20px;padding:0 4px;margin-bottom:2px;border-radius:5px;font-size:12px;white-space:nowrap;overflow:hidden;cursor:pointer}
+.ev:hover{background:var(--hv)}.ev i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dn)}.ev.n i{background:var(--nt)}
+.ev span{overflow:hidden;text-overflow:ellipsis}.ev.past{opacity:.5}.more{color:var(--mu);font-weight:500}
+.item{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}.item b{display:block}.mu{color:var(--mu);font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.tag{font-size:11px;border-radius:10px;padding:1px 8px;background:var(--ac2);color:var(--ac)}
+.btn{border:1px solid var(--bd);background:var(--sf);padding:7px 14px;border-radius:18px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}.btn.sm{padding:3px 12px;font-size:13px}.btn.dn{color:var(--dn)}
+dialog{border:0;border-radius:16px;background:var(--sf);color:var(--tx);width:min(480px,94vw);padding:20px;box-shadow:0 8px 32px #0006}
+dialog::backdrop{background:#0006}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px;margin:4px 0}.chk input{width:auto}
+.box{max-height:130px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:4px 8px}
+#toast{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));display:grid;gap:8px;z-index:60;max-width:92vw}
+.t{background:#188038;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 4px 16px #0004}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:12px}
+@media(max-width:800px){aside{position:fixed;left:0;top:calc(64px + env(safe-area-inset-top,0px));bottom:0;z-index:20;background:var(--bg);box-shadow:4px 0 16px #0004}.top .ttl,.pill.td{display:none}#mt{font-size:18px}main{border-radius:0}.ev span{font-size:11px}}
+</style></head><body>
+<header class="top"><button class="ib" id="hb" aria-label="Menu">☰</button><div class="logo" id="lg"></div><span class="ttl">Calendar</span>
+<button class="pill td" id="td">Today</button><button class="ib" id="pv">‹</button><button class="ib" id="nx">›</button><h2 id="mt"></h2><div class="sp"></div>
+<button class="ib" id="ex" title="Export to a new Google Sheet">⬇️</button><button class="ib" id="ob" title="Notification outbox">🔔<span class="tag" id="cnt" style="position:absolute;top:0;right:0"></span></button><button class="ib" id="st" title="Setup">⚙️</button></header>
+<div class="bd"><aside>
+<div id="cr"><button class="create" id="cb"><b style="font-size:22px">＋</b> Create ▾</button><div class="menu hide" id="cm"><button data-m="e">📅 Event</button><button data-m="n">📝 Note</button><button data-m="p">👤 Person</button><button data-m="g">👥 Group</button><button data-m="c">🗓️ Calendar</button></div></div>
+<div class="mh"><span id="mn"></span></div><div class="mc" id="mc"></div>
+<input class="search" id="sq" placeholder="🔍 Search for people">
+<div class="sec">People <button class="ib" style="width:28px;height:28px" id="ap">＋</button></div><div id="pl"></div>
+<div class="sec">Groups <button class="ib" style="width:28px;height:28px" id="ag">＋</button></div><div id="gl"></div>
+<div class="sec">My calendars <button class="ib" style="width:28px;height:28px" id="acl" title="Create new calendar">＋</button></div><div id="cl"></div>
+
+</aside>
+<main>
+<section class="pg" id="cal"><div class="dow"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div><div id="mg"></div></section>
+<section class="pg pad hide" id="out"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="font-weight:400">Notification outbox</h2><div><button class="btn sm dn" id="clr">Clear</button></div></div><p class="mu">Messages sent by the server (at reminder time or with “Notify now”) are listed here with their delivery status.</p><div id="ol"></div></section>
+<section class="pg pad hide" id="set"><h2 style="font-weight:400">Set up automatic reminders</h2><div id="sb"></div></section>
+</main></div><div id="toast"></div><div id="ld" style="position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:99">Loading calendar…</div>
+<dialog id="dlg"><div id="dc"></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" id="dx">Cancel</button><button class="btn pri" id="ds">Save</button></div></dialog>
+<script>
+// Diagnostics: show errors on the loading screen instead of staying blank
+window.addEventListener("error",function(e){var l=document.getElementById("ld");if(l){l.innerHTML='<div style="max-width:600px;padding:20px;line-height:1.5"><b>The page hit an error</b><br><code style="white-space:pre-wrap">'+String(e.message).replace(/</g,"&lt;")+(e.lineno?" (line "+e.lineno+")":"")+'</code></div>';l.dataset.err=1}});
+setTimeout(function(){var l=document.getElementById("ld");if(l&&!l.dataset.err)l.innerHTML='<div style="max-width:600px;padding:20px;line-height:1.6"><b>Still loading after 10 seconds</b><br>Most likely causes:<br>1. The server has not been authorized. In the Apps Script editor choose the function <code>loadState</code>, click Run, and approve the permissions.<br>2. You changed the code after deploying. Use Deploy, Manage deployments, the pencil icon, Version: New version, Deploy.<br>3. Several Google accounts are signed in. Open the web app address in a private window using only the owner account.<br>4. Open the editor’s Executions page to see whether <code>loadState</code> ran and any error it shows.</div>'},10000);
+</script>
+<script>
+// Preview mode: when opened outside Google Apps Script, `google` doesn't exist. Use browser storage instead.
+if(typeof google==="undefined"){(function(){const K="cal-preview";
+ const h={loadState:()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}},saveState:j=>{try{localStorage.setItem(K,j)}catch(e){}return true},clearLog:()=>true,
+  notifyNow:()=>"Preview mode: nothing is sent. Messages are only sent from the deployed Apps Script web app.",exportSheet:()=>{throw new Error("Export needs the deployed Apps Script web app")}};
+ const mk=()=>{let ok=()=>{},fail=()=>{};const o={withSuccessHandler(f){ok=f;return o},withFailureHandler(f){fail=f;return o}};
+  Object.keys(h).forEach(n=>o[n]=(...a)=>setTimeout(()=>{try{ok(h[n](...a))}catch(e){fail(e)}},0));return o};
+ window.google={script:{get run(){return mk()}}};window.__preview=true})()}
+</script>
+<script>
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9),enc=encodeURIComponent;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0"),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const t12=t=>{const[h,m]=t.split(":").map(Number);return(h%12||12)+(m?":"+pad(m):"")+(h<12?"am":"pm")};
+let S={events:[],contacts:[],groups:[],notes:[],log:[],cals:[{id:"main",name:"My calendar",color:"#d50000",show:true}]};
+
+
+let chain=Promise.resolve();
+const save=()=>{const j=JSON.stringify({...S,log:undefined,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});chain=chain.then(()=>new Promise(res=>google.script.run.withSuccessHandler(res).withFailureHandler(x=>{toast("Save failed: "+x.message);res()}).saveState(j)))};
+let view=new Date();view.setDate(1);let sel=ymd(new Date()),page="cal";
+const toast=m=>{const e=document.createElement("div");e.className="t";e.textContent=m;$("#toast").append(e);setTimeout(()=>e.remove(),6000)};
+const COL=["#d50000","#0b8043","#8e24aa","#e67c73","#039be5","#f4511e","#616161"];
+const col=s=>COL[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%COL.length];
+const getCal=id=>S.cals.find(c=>c.id==id)||S.cals[0];
+const calSel=id=>`<label>Calendar</label><select id="cs">${S.cals.map(c=>`<option value="${c.id}" ${c.id==getCal(id).id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>`;
+if(innerWidth<=800)document.body.classList.add("closed");
+$("#lg").textContent=new Date().getDate();
+$("#hb").onclick=()=>{document.body.classList.toggle("closed");renderCal()};
+function go(p){page=p;["cal","out","set"].forEach(id=>$("#"+id).classList.toggle("hide",id!=p));render();if(p=="set")loadSet()}
+
+// dialog
+let onSave=null;
+function dlg(html,fn,label){$("#dc").innerHTML=html;onSave=fn;$("#ds").textContent=label||"Save";$("#ds").classList.toggle("hide",!fn);$("#dlg").showModal()}
+$("#dx").onclick=()=>$("#dlg").close();
+$("#ds").onclick=()=>{if(!onSave||onSave()!==false)$("#dlg").close()};
+const v=id=>$("#dc #"+id).value.trim();
+
+// main month grid
+const names=e=>(e.rcpt||[]).map(r=>{const[t,i]=r.split(":");const x=(t=="g"?S.groups:S.contacts).find(y=>y.id==i);return x?(t=="g"?"👥 ":"")+x.name:""}).filter(Boolean);
+function renderCal(){
+ const y=view.getFullYear(),m=view.getMonth(),off=new Date(y,m,1).getDay(),rows=Math.ceil((off+new Date(y,m+1,0).getDate())/7);
+ $("#mt").textContent=view.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ const g=$("#mg");g.style.gridTemplateRows=`repeat(${rows},1fr)`;
+ const ch=g.clientHeight/rows,max=ch>0?Math.max(1,Math.floor((ch-34)/22)):3,today=ymd(new Date()),now=Date.now();
+ let h="";
+ for(let i=0;i<rows*7;i++){const d=new Date(y,m,1-off+i),k=ymd(d);
+  let it=[];
+  S.events.filter(e=>e.date===k&&getCal(e.cal).show).sort((a,b)=>a.start.localeCompare(b.start)).forEach(e=>it.push({t:"e",c:getCal(e.cal).color,o:e,x:`${t12(e.start)} ${e.title}`,p:new Date(k+"T"+e.start)<now}));
+  S.notes.filter(n=>n.date===k&&getCal(n.cal).show).forEach(n=>it.push({t:"n",c:getCal(n.cal).color,o:n,x:"📝 "+n.text,p:false}));
+  const hide=it.length>max?it.length-(max-1):0,shown=hide?it.slice(0,max-1):it;
+  h+=`<div class="day ${d.getMonth()!==m?"out":""} ${k===sel?"sel":""} ${k===today?"today":""}" data-d="${k}"><div class="dn"><span>${d.getDate()===1?d.toLocaleDateString(undefined,{month:"short"})+" 1":d.getDate()}</span></div>${shown.map(a=>`<div class="ev ${a.t==="n"?"n":""} ${a.p?"past":""}" data-t="${a.t}" data-i="${a.o.id}"><i style="background:${a.c}"></i><span>${esc(a.x)}</span></div>`).join("")}${hide?`<div class="ev more" data-more="${k}"><span>${hide} more</span></div>`:""}</div>`}
+ g.innerHTML=h;renderMini()}
+$("#mg").onclick=e=>{const d=e.target.closest(".day");if(!d)return;sel=d.dataset.d;
+ const ev=e.target.closest(".ev");
+ if(ev&&ev.dataset.more)return dayDlg(ev.dataset.more);
+ if(ev){return ev.dataset.t=="e"?evDlg(S.events.find(x=>x.id==ev.dataset.i)):nDlg(sel,S.notes.find(x=>x.id==ev.dataset.i))}
+ evDlg()};
+function dayDlg(k){
+ const ev=S.events.filter(e=>e.date===k&&getCal(e.cal).show).sort((a,b)=>a.start.localeCompare(b.start)),nt=S.notes.filter(n=>n.date===k&&getCal(n.cal).show);
+ dlg(`<h3 style="margin-top:0">${new Date(k+"T00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</h3>`+ev.map(e=>`<div class="item" style="cursor:pointer" data-e="${e.id}"><b>${t12(e.start)} · ${esc(e.title)}</b>${e.note?`<div class="mu">${esc(e.note)}</div>`:""}</div>`).join("")+nt.map(n=>`<div class="item" style="cursor:pointer" data-n="${n.id}">📝 ${esc(n.text)}</div>`).join(""),null);
+ $("#dc").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{$("#dlg").close();evDlg(S.events.find(x=>x.id==b.dataset.e))});
+ $("#dc").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{$("#dlg").close();nDlg(k,S.notes.find(x=>x.id==b.dataset.n))})}
+
+// mini calendar
+function renderMini(){
+ $("#mn").textContent=view.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ const y=view.getFullYear(),m=view.getMonth(),off=new Date(y,m,1).getDay(),today=ymd(new Date());
+ let h="SMTWTFS".split("").map(c=>`<span class="h">${c}</span>`).join("");
+ for(let i=0;i<Math.ceil((off+new Date(y,m+1,0).getDate())/7)*7;i++){const d=new Date(y,m,1-off+i),k=ymd(d);
+  h+=`<span class="${d.getMonth()!==m?"o":""} ${k===sel?"sl":""} ${k===today?"td":""}" data-d="${k}">${d.getDate()}</span>`}
+ $("#mc").innerHTML=h;
+ $("#mc").querySelectorAll("[data-d]").forEach(s=>s.onclick=()=>{sel=s.dataset.d;const d=new Date(sel+"T00:00");view=new Date(d.getFullYear(),d.getMonth(),1);go("cal")})}
+const nav=n=>{view=new Date(view.getFullYear(),view.getMonth()+n,1);go("cal")};
+$("#pv").onclick=()=>nav(-1);$("#nx").onclick=()=>nav(1);
+$("#td").onclick=()=>{view=new Date();view.setDate(1);sel=ymd(new Date());go("cal")};
+$("#ob").onclick=()=>go("out");$("#st").onclick=()=>go("set");
+$("#sq").oninput=renderPpl;
+onresize=renderCal;
+
+// create menu
+$("#cb").onclick=e=>{e.stopPropagation();$("#cm").classList.toggle("hide")};
+document.addEventListener("click",()=>$("#cm").classList.add("hide"));
+$("#cm").onclick=e=>{const m=e.target.dataset.m;if(!m)return;go("cal");({e:()=>evDlg(),n:()=>nDlg(sel),p:()=>cDlg(),g:()=>gDlg(),c:()=>calDlg()})[m]()};
+
+// event dialog
+function evDlg(e){
+ const o=e||{title:"",date:sel,start:"09:00",end:"",note:"",remind:10,rcpt:[],ch:{tg:true,sms:true}};
+ const rc=[...S.groups.map(g=>["g:"+g.id,"👥 "+g.name]),...S.contacts.map(c=>["c:"+c.id,c.name])];
+ dlg(`<input type="text" id="t" placeholder="Add title" value="${esc(o.title)}" style="font-size:20px;border:0;border-bottom:2px solid var(--ac);border-radius:0;background:none">
+ <div class="two"><div><label>Date</label><input type="date" id="d" value="${o.date}"></div><div><label>Start</label><input type="time" id="s" value="${o.start}"></div></div>
+ <div class="two"><div><label>End (optional)</label><input type="time" id="en" value="${o.end}"></div><div><label>Notification</label><select id="r">${[[0,"At start"],[5,"5 min before"],[10,"10 min before"],[30,"30 min before"],[60,"1 hour before"],[1440,"1 day before"]].map(([m,l])=>`<option value="${m}" ${m==o.remind?"selected":""}>${l}</option>`).join("")}</select></div></div>
+ ${calSel(o.cal)}<label>Description / note</label><textarea id="n" rows="2">${esc(o.note)}</textarea>
+ <label>Notify people &amp; groups</label><div class="box">${rc.length?rc.map(([k,n])=>`<label class="chk"><input type="checkbox" class="rc" value="${k}" ${o.rcpt.includes(k)?"checked":""}>${esc(n)}</label>`).join(""):'<span class="mu">Add people from the sidebar first.</span>'}</div>
+ <label>Send via</label><label class="chk"><input type="checkbox" id="tg" ${o.ch.tg?"checked":""}>Telegram</label><label class="chk"><input type="checkbox" id="sm" ${o.ch.sms?"checked":""}>SMS / phone number</label>
+ ${e?'<div class="row"><button class="btn sm" id="nw">Notify now</button><button class="btn sm dn" id="del">Delete</button></div>':""}`,
+ ()=>{if(!v("t")||!v("d")||!v("s")){toast("Title, date and start time are required");return false}
+  const n={id:e?e.id:uid(),title:v("t"),date:v("d"),start:v("s"),end:v("en"),note:v("n"),remind:+v("r"),cal:v("cs"),
+   rcpt:[...document.querySelectorAll("#dc .rc:checked")].map(x=>x.value),ch:{tg:$("#dc #tg").checked,sms:$("#dc #sm").checked},fired:false};
+  if(e)S.events[S.events.indexOf(e)]=n;else S.events.push(n);sel=n.date;save();render();check()});
+ if(e){$("#dc #del").onclick=()=>{S.events=S.events.filter(x=>x!==e);save();$("#dlg").close();render()};$("#dc #nw").onclick=()=>{fire(e);$("#dlg").close()}}}
+function nDlg(date,n){
+ dlg(`<h3 style="margin-top:0">Note · ${date}</h3><textarea id="x" rows="4">${esc(n?n.text:"")}</textarea>${calSel(n&&n.cal)}${n?'<div class="row"><button class="btn sm dn" id="del">Delete</button></div>':""}`,
+ ()=>{if(!v("x"))return false;if(n){n.text=v("x");n.cal=v("cs")}else S.notes.push({id:uid(),date,text:v("x"),cal:v("cs")});save();render()});
+ if(n)$("#dc #del").onclick=()=>{S.notes=S.notes.filter(x=>x!==n);save();$("#dlg").close();render()}}
+
+// people & groups
+function renderPpl(){
+ const q=$("#sq").value.toLowerCase();
+ $("#pl").innerHTML=S.contacts.filter(c=>c.name.toLowerCase().includes(q)).map(c=>`<div class="pr" data-c="${c.id}"><div class="av" style="background:${col(c.name)}">${esc(c.name[0]||"?").toUpperCase()}</div>${esc(c.name)}</div>`).join("")||'<div class="mu">No people</div>';
+ $("#gl").innerHTML=S.groups.map(g=>`<div class="pr" data-g="${g.id}"><div class="av" style="background:${col(g.name)}">👥</div>${esc(g.name)}</div>`).join("")||'<div class="mu">No groups</div>';
+ $("#pl").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>cDlg(S.contacts.find(c=>c.id==b.dataset.c)));
+ $("#gl").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>gDlg(S.groups.find(g=>g.id==b.dataset.g)))}
+function cDlg(c){const o=c||{name:"",phone:"",tg:"",chatId:""};
+ dlg(`<h3 style="margin-top:0">${c?"Edit":"New"} person</h3><label>Name</label><input type="text" id="a" value="${esc(o.name)}"><label>Phone number (with country code)</label><input type="text" id="b" placeholder="+855 12 345 678" value="${esc(o.phone)}"><label>Telegram username</label><input type="text" id="c" placeholder="@username" value="${esc(o.tg)}"><label>Telegram chat ID (for server sending)</label><input type="text" id="d" value="${esc(o.chatId)}">${c?'<div class="row"><button class="btn sm dn" id="del">Delete</button></div>':""}`,
+ ()=>{if(!v("a"))return false;const n={id:c?c.id:uid(),name:v("a"),phone:v("b").replace(/[^\d+]/g,""),tg:v("c"),chatId:v("d")};if(c)S.contacts[S.contacts.indexOf(c)]=n;else S.contacts.push(n);save();render()});
+ if(c)$("#dc #del").onclick=()=>{S.contacts=S.contacts.filter(x=>x!==c);S.groups.forEach(g=>g.members=g.members.filter(m=>m!=c.id));save();$("#dlg").close();render()}}
+function gDlg(g){const o=g||{name:"",members:[],tgLink:"",chatId:""};
+ dlg(`<h3 style="margin-top:0">${g?"Edit":"New"} group</h3><label>Group name</label><input type="text" id="a" value="${esc(o.name)}"><label>Telegram group link (optional)</label><input type="text" id="b" placeholder="https://t.me/+invite" value="${esc(o.tgLink)}"><label>Telegram chat ID (for server sending)</label><input type="text" id="d" value="${esc(o.chatId)}"><label>Members</label><div class="box">${S.contacts.map(c=>`<label class="chk"><input type="checkbox" class="mb" value="${c.id}" ${o.members.includes(c.id)?"checked":""}>${esc(c.name)}</label>`).join("")||'<span class="mu">Add people first.</span>'}</div>${g?'<div class="row"><button class="btn sm dn" id="del">Delete</button></div>':""}`,
+ ()=>{if(!v("a"))return false;const n={id:g?g.id:uid(),name:v("a"),tgLink:v("b"),chatId:v("d"),members:[...document.querySelectorAll("#dc .mb:checked")].map(x=>x.value)};if(g)S.groups[S.groups.indexOf(g)]=n;else S.groups.push(n);save();render()});
+ if(g)$("#dc #del").onclick=()=>{S.groups=S.groups.filter(x=>x!==g);save();$("#dlg").close();render()}}
+$("#ap").onclick=()=>cDlg();$("#ag").onclick=()=>gDlg();$("#acl").onclick=()=>calDlg();
+
+// calendars
+const PAL=["#d50000","#e67c73","#f4511e","#f6bf26","#33b679","#0b8043","#039be5","#3f51b5","#8e24aa","#616161"];
+function renderCals(){
+ $("#cl").innerHTML=S.cals.map(c=>`<div style="display:flex;align-items:center"><label class="cb" style="flex:1;min-width:0"><input type="checkbox" data-v="${c.id}" ${c.show?"checked":""} style="accent-color:${c.color}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span></label><button class="ib" style="width:28px;height:28px;font-size:14px" data-o="${c.id}" title="Edit calendar">⋮</button></div>`).join("");
+ $("#cl").querySelectorAll("[data-v]").forEach(i=>i.onchange=()=>{getCal(i.dataset.v).show=i.checked;save();renderCal()});
+ $("#cl").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>calDlg(getCal(b.dataset.o)))}
+function calDlg(c){
+ let pick=c?c.color:PAL[S.cals.length%PAL.length];
+ const sw=()=>PAL.map(p=>`<button class="sw" data-p="${p}" style="background:${p}">${p==pick?"✓":""}</button>`).join("");
+ const canDel=c&&S.cals.length>1;
+ dlg(`<h3 style="margin-top:0">${c?"Edit":"Create new"} calendar</h3><label>Name</label><input type="text" id="a" placeholder="e.g. Work, Family, Team" value="${esc(c?c.name:"")}"><label>Color</label><div id="sws" class="row">${sw()}</div>${canDel?'<div class="row"><button class="btn sm dn" id="del">Delete calendar</button></div>':""}`,
+ ()=>{if(!v("a"))return false;if(c){c.name=v("a");c.color=pick}else S.cals.push({id:uid(),name:v("a"),color:pick,show:true});save();render()});
+ $("#sws").onclick=e=>{const p=e.target.dataset.p;if(p){pick=p;$("#sws").innerHTML=sw()}};
+ if(canDel){const d=$("#dc #del");let sure=false;d.onclick=()=>{if(!sure){sure=true;d.textContent="Click again: delete it and its events";return}
+  S.events=S.events.filter(x=>getCal(x.cal).id!==c.id);S.notes=S.notes.filter(x=>getCal(x.cal).id!==c.id);S.cals=S.cals.filter(x=>x!==c);save();$("#dlg").close();render()}}}
+
+// export to a new Google Sheet in your Drive
+function exRows(ids){
+ const cn=c=>getCal(c).name,
+  ev=S.events.filter(e=>ids.includes(getCal(e.cal).id)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)),
+  nt=S.notes.filter(n=>ids.includes(getCal(n.cal).id)).sort((a,b)=>a.date.localeCompare(b.date));
+ return{
+  ev:ev.map(e=>({Calendar:cn(e.cal),Title:e.title,Date:e.date,Start:e.start,End:e.end||"",Reminder:e.remind?e.remind+" min before":"At start",Note:e.note||"",Notify:names(e).join("; "),Via:[e.ch.tg&&"Telegram",e.ch.sms&&"SMS"].filter(Boolean).join(", ")})),
+  nt:nt.map(n=>({Calendar:cn(n.cal),Date:n.date,Note:n.text}))}}
+function doExport(){
+ const ids=[...document.querySelectorAll("#dc .xc:checked")].map(x=>x.value);
+ if(!ids.length)return toast("Select at least one calendar");
+ const r=exRows(ids);if(!r.ev.length&&!r.nt.length)return toast("Nothing to export in the selected calendars");
+ $("#dc #xo").textContent="Creating Google Sheet…";
+ google.script.run.withSuccessHandler(u=>{$("#dc #xo").innerHTML=`<a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">Open Google Sheet ↗</a>`}).withFailureHandler(x=>{$("#dc #xo").textContent="Export failed: "+x.message}).exportSheet(r)}
+function exDlg(){
+ dlg(`<h3 style="margin-top:0">Export to Google Sheets</h3><label>Calendars to include</label><div class="box">${S.cals.map(c=>`<label class="chk"><input type="checkbox" class="xc" value="${c.id}" checked><span style="width:12px;height:12px;border-radius:50%;display:inline-block;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div>
+ <div class="row" style="margin-top:14px"><button class="btn pri" id="x1">Create Google Sheet</button></div>
+ <p class="mu" id="xo">A new spreadsheet is created in your Google Drive with an Events sheet and a Notes sheet.</p>`,null);
+ $("#dc #x1").onclick=doExport}
+$("#ex").onclick=()=>exDlg();
+
+// notifications
+const tgShare=t=>`https://t.me/share/url?url=%20&text=${enc(t)}`;
+function fire(e){chain=chain.then(()=>new Promise(res=>google.script.run.withSuccessHandler(r=>{toast(r);refresh();res()}).withFailureHandler(x=>{toast("Notify failed: "+x.message);res()}).notifyNow(e.id)))}
+function check(){}
+
+function renderOut(){
+ const u=S.log.filter(l=>!l.sent).length;$("#cnt").textContent=u||"";
+ $("#ol").innerHTML=S.log.map(l=>`<div class="item"><b>${l.ch=="tg"?"✈️ Telegram":"💬 SMS"} → ${esc(l.to)}</b><div class="mu">${esc(l.title)} · ${new Date(l.t).toLocaleString()}</div><div class="row"><span class="tag">${esc(l.status||(l.sent?"sent":"queued"))}</span><button class="btn sm" data-k="${l.id}">Copy text</button></div></div>`).join("")||'<p class="mu">No notifications yet.</p>';
+ $("#ol").querySelectorAll("[data-s]").forEach(a=>a.onclick=()=>{S.log.find(x=>x.id==a.dataset.s).sent=true;save();setTimeout(renderOut,50)});
+ $("#ol").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(S.log.find(x=>x.id==b.dataset.k).text).then(()=>toast("Copied"),()=>toast("Copy not available"))}catch(e){toast("Copy not available")}})}
+$("#clr").onclick=()=>{S.log=[];render();google.script.run.clearLog()};
+function render(){renderCal();renderCals();renderPpl();renderOut()}
+// guided setup
+const call=(fn,args,el,ok)=>{el.textContent="Working…";google.script.run.withSuccessHandler(r=>{el.textContent="";ok(r)}).withFailureHandler(x=>{el.textContent="⚠️ "+x.message})[fn](...args)};
+function loadSet(){
+ const box=$("#sb");
+ if(window.__preview){box.innerHTML='<p>Setup only works in the deployed Apps Script web app (the address ending in <code>/exec</code>).</p>';return}
+ box.innerHTML='<p class="mu">Loading…</p>';
+ google.script.run.withSuccessHandler(drawSet).withFailureHandler(x=>box.textContent="⚠️ "+x.message).getSettings()}
+function drawSet(g){
+ $("#sb").innerHTML=`
+ <div class="item"><b>1. Connect your Telegram bot ${g.token?"✅ @"+esc(g.bot):""}</b>
+  <p class="mu">In Telegram, open <b>@BotFather</b>, send <code>/newbot</code>, follow the steps, then copy the token it gives you.</p>
+  <div class="row"><input type="text" id="tk" placeholder="123456789:AAH… (bot token)" style="flex:1;min-width:200px"><button class="btn pri" id="tks">Save</button></div><div class="mu" id="tkm"></div></div>
+ <div class="item"><b>2. Find chat IDs</b>
+  <p class="mu">For a person: they open your bot and press <b>Start</b>. For a group: add the bot to the group, then send <code>/hello@${esc(g.bot||"yourbot")}</code> in it. Press the button, then paste each ID into that person or group in the sidebar.</p>
+  <button class="btn" id="fc">Find chats</button><div class="mu" id="fcm"></div><div id="chl" style="margin-top:8px"></div></div>
+ <div class="item"><b>3. Turn on reminders ${g.running?"✅ running":""}</b>
+  <p class="mu">Checks every minute for due events, even when this page is closed. Times use your browser’s time zone (${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}).</p>
+  <div class="row"><button class="btn pri" id="rs">${g.running?"Restart":"Start"} reminders</button>${g.running?'<button class="btn" id="rx">Stop</button>':""}</div><div class="mu" id="rm"></div></div>
+ <div class="item"><b>Send a test message</b><div class="row"><input type="text" id="tc" placeholder="Chat ID" style="flex:1;min-width:160px"><button class="btn" id="ts">Send test</button></div><div class="mu" id="tm"></div></div>
+ <details class="item"><summary><b>Optional: SMS with Twilio (paid) ${g.twilio?"✅":""}</b></summary>
+  <label>Account SID</label><input type="text" id="w1"><label>Auth token</label><input type="text" id="w2"><label>From number</label><input type="text" id="w3" placeholder="+1…">
+  <div class="row"><button class="btn" id="w4">Save SMS settings</button></div><div class="mu" id="w5"></div></details>`;
+ $("#tks").onclick=()=>call("saveBotToken",[$("#tk").value],$("#tkm"),loadSet);
+ $("#fc").onclick=()=>call("findChats",[],$("#fcm"),l=>{
+  $("#chl").innerHTML=l.length?l.map(c=>`<div class="pr"><div><b>${esc(c.name)}</b> <span class="mu">${esc(c.type)}</span><br><code>${esc(c.id)}</code></div><button class="btn sm" data-id="${esc(c.id)}" style="margin-left:auto">Use ID</button></div>`).join(""):'<span class="mu">Nothing found yet. Message the bot (or post in the group) and try again.</span>';
+  $("#chl").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{$("#tc").value=b.dataset.id;toast("ID filled in the test box: "+b.dataset.id);try{navigator.clipboard.writeText(b.dataset.id).catch(()=>{})}catch(e){}})});
+ $("#rs").onclick=()=>call("startReminders",[],$("#rm"),()=>{toast("Reminders are running ✅");loadSet()});
+ if($("#rx"))$("#rx").onclick=()=>call("stopReminders",[],$("#rm"),()=>{toast("Reminders stopped");loadSet()});
+ $("#ts").onclick=()=>call("sendTest",[$("#tc").value.trim()],$("#tm"),r=>{$("#tm").textContent="✅ "+r});
+ $("#w4").onclick=()=>call("saveTwilio",[{sid:$("#w1").value,token:$("#w2").value,from:$("#w3").value}],$("#w5"),()=>{toast("SMS settings saved");loadSet()})}
+function applyState(st){if(st){S=st;["events","contacts","groups","notes","log"].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.cals||!S.cals.length)S.cals=[{id:"main",name:"My calendar",color:"#d50000",show:true}]}render()}
+function refresh(){google.script.run.withSuccessHandler(st=>{if(!$("#dlg").open)applyState(st)}).loadState()}
+google.script.run.withSuccessHandler(st=>{try{applyState(st)}catch(e){toast("Render error: "+e.message)}$("#ld").remove()}).withFailureHandler(x=>{$("#ld").textContent="Could not load: "+x.message}).loadState();
+setInterval(refresh,60000);
+if(window.__preview)toast("Preview mode: data is kept in this browser only. Deploy with Apps Script to save to Google Sheets and send messages.");
+</script></body></html>
